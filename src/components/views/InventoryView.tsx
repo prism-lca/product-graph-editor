@@ -6,6 +6,7 @@ import { useDisplaySettings } from "@/lib/displaySettings"
 import type { LcaResult } from "@/lib/lcaApi"
 import { buildInventoryRequirements } from "@/lib/yamlGraph"
 import { inventoryFlowName, isInventoryInput, normalizedFlow } from "@/lib/resultFormatting"
+import { InventorySummary } from "@/components/views/InventorySummary"
 
 export function InventoryView({ result, yaml, isCurrent, error }: {
   result: LcaResult | null
@@ -100,6 +101,7 @@ export function InventoryView({ result, yaml, isCurrent, error }: {
 
   return <div className="inventory-view">
     <div className="inventory-title"><div><strong>Inventory results</strong><span>{result.name} · {result.functional_unit}</span></div></div>
+    <InventorySummary inputs={inputs} outputs={outputs} />
     <details open><summary>Inputs <span>{inputs.length}</span></summary>{renderFlowTable(inputs, "No environmental input flows were returned.")}</details>
     <details open><summary>Outputs <span>{outputs.length}</span></summary>{renderFlowTable(outputs, "No environmental output flows were returned.")}</details>
     <details open className="requirements"><summary>Total requirements <span>{requirementGraph?.nodes.filter((node) => node.kind === "process").length ?? fallbackRequirements.length}</span></summary>
