@@ -1,5 +1,9 @@
 # Product Graph Editor Agent Guide
 
+## UI work: read DESIGN.md first
+
+`DESIGN.md` at the repository root is the one design document for PRISM user interfaces: colors, typography, the components in `src/components/ui/`, and layout rules. Read it before any UI change. Reuse the existing components first, add missing ones with `npx shadcn add <name>`, and don't add another component library or invent a new look.
+
 ## Responsive UI work
 
 Use the repository skill at `.agents/skills/product-graph-editor-ui-development/SKILL.md` for UI and responsive changes. Before editing a responsive surface, read:

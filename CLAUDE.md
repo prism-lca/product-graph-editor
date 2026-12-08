@@ -127,7 +127,7 @@ Defines which Model Context Protocol servers to install. Format:
 dolt=https://bus-mgmt-databases.mcp.mathplosion.com/mcp-dolt-database/sse
 
 # HTTP MCP with authentication:
-# stitch=https://stitch.googleapis.com/mcp|http|X-Goog-Api-Key:$STITCH_API_KEY
+# name=https://example.com/mcp|http|Authorization:Bearer $SOME_API_KEY
 ```
 
 Run `install-mcps.sh` after editing to register changes.
@@ -149,7 +149,6 @@ Project-level OpenCode configuration (project root, highest precedence).
 Dev container configuration.
 - References container image: `ghcr.io/calvinw/ai-course-devcontainer:latest`
 - Runs `scripts/post-create.sh` for sequential environment, dependency, Agent Skill, browser, and optional MCP setup
-- Declares secrets for GitHub Codespaces: `STITCH_API_KEY`
 
 ---
 
@@ -192,7 +191,7 @@ Dev container configuration.
 
 ## Responsive UI Development
 
-Use `.agents/skills/product-graph-editor-ui-development/SKILL.md` for application UI work. Before modifying a responsive surface, read `plan/responsive-ui-plan.md`, `plan/responsive-audit.md`, and `plan/responsive-baseline.md`.
+Read `DESIGN.md` (repository root) before any UI change: it is the shared PRISM design system, with the colors, typography and the list of components to reuse. Use `.agents/skills/product-graph-editor-ui-development/SKILL.md` for application UI work. Before modifying a responsive surface, read `plan/responsive-ui-plan.md`, `plan/responsive-audit.md`, and `plan/responsive-baseline.md`.
 
 Preserve the React, Vite, Tailwind CSS 4, shadcn/ui, Radix, and XYFlow architecture. Keep graph and LCA behavior intact, retain semantic result tables, inspect existing `src/components/ui/` primitives before adding components, and avoid unrelated refactors.
 
@@ -236,7 +235,7 @@ All launcher scripts live in `permissions/` (baked into container image):
 ## Environment Variables
 
 **For authentication in Codespaces:**
-- `STITCH_API_KEY` — Stitch MCP authentication
+- None are required at present.
 
 Declare these in `.devcontainer/devcontainer.json` under `"secrets"` and add values in GitHub Codespaces settings.
 

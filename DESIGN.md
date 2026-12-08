@@ -1,26 +1,50 @@
 ---
-name: PRISM Product Graph Editor
-colors:
-  background: "#0b0d10"
-  background-deep: "#090b0e"
-  surface: "#111318"
-  surface-raised: "#171a20"
-  surface-muted: "#1a1d22"
-  on-surface: "#f4f4f5"
-  on-surface-muted: "#9298a3"
-  outline: "#282c33"
-  primary: "#8b5cf6"
-  primary-secondary: "#6366f1"
+name: PRISM UI
+# Token values mirror src/index.css. If you change one, change both.
+# Names follow the shadcn/ui CSS variables (--primary, --ring, ...).
+themes:
+  dark:
+    body-background: "#090b0e"
+    background: "#0b0d10"       # graph canvas
+    foreground: "#f4f4f5"
+    card: "#111318"
+    popover: "#111318"
+    primary: "#f4f4f5"          # default button fill: light, not violet
+    primary-foreground: "#101216"
+    secondary: "#202329"
+    muted: "#1a1d22"
+    muted-foreground: "#9298a3"
+    accent: "#20242b"
+    destructive: "#fb7185"
+    border: "#282c33"
+    input: "#343944"
+    ring: "#8b5cf6"             # focus ring: the violet brand accent
+  light:
+    body-background: "#eef1f5"
+    background: "#eef1f5"
+    foreground: "#172033"
+    card: "#ffffff"
+    popover: "#ffffff"
+    primary: "#f4f4f5"
+    primary-foreground: "#101216"
+    secondary: "#eef1f5"
+    muted: "#f8fafc"
+    muted-foreground: "#687385"
+    accent: "#e7ebf1"
+    destructive: "#dc2626"
+    border: "#cbd1da"
+    input: "#cbd1da"
+    ring: "#7c3aed"
+brand:
+  violet: "#8b5cf6"
+  indigo: "#6366f1"             # second stop of the brand-mark gradient
+semantic:
   graph-edge: "#2563eb"
   foreground-process: "#a78bfa"
   background-process: "#38bdf8"
   positive: "#22c55e"
   warning: "#fbbf24"
-  destructive: "#fb7185"
-  light-background: "#eef1f5"
-  light-surface: "#ffffff"
-  light-on-surface: "#172033"
-  light-outline: "#cbd1da"
+  negative: "#fb7185"
 typography:
   family: "Inter, ui-sans-serif, system-ui, sans-serif"
   monospace: "SFMono-Regular, Consolas, Liberation Mono, monospace"
@@ -30,6 +54,7 @@ typography:
   control: "11px / 500"
   overline: "9px / 750 / 0.09em uppercase"
 rounded:
+  base: "0.5rem"                # --radius
   small: "6px"
   default: "8px"
   medium: "10px"
@@ -42,7 +67,56 @@ spacing:
   panel-inset: "18px"
 ---
 
-# PRISM Product Graph Editor Design System
+# PRISM Design System
+
+This is the one design document for PRISM user interfaces. Every coding agent and person changing UI in a PRISM repo should read it first. It was written for the Product Graph Editor; other PRISM apps follow the same tokens, components and rules.
+
+## Rules for agents
+
+1. **Reuse before you build.** Check `src/components/ui/` (listed under "Components" below) before writing any button, menu, dialog, input, tooltip or similar control. Compose from these; don't hand-roll a replacement.
+2. **Add missing primitives with the shadcn CLI**, e.g. `npx shadcn add sheet`. Don't copy component code from elsewhere, and don't add another component library (no MUI, Chakra, Mantine, Bootstrap, etc.).
+3. **Use theme variables, not raw colors.** Style with the tokens above (`bg-background`, `text-muted-foreground`, `border-border`, `var(--ring)` ...). Hard-coded hex values are for the semantic colors in this document only.
+4. **`primary` is not violet.** The default button is light (`--primary: #f4f4f5`). Violet is the focus ring and brand accent (`--ring`). Don't set `--primary` to violet.
+5. **Icons are Lucide** (`lucide-react`), usually 14–18px.
+6. **Keep the look.** Follow the sections below; don't introduce a new visual style, font or palette.
+
+## Components
+
+Stack: React 19, Vite, Tailwind CSS 4, shadcn/ui (style `radix-nova`, base color `neutral`, CSS variables) on Radix, XYFlow for graphs. The shadcn config is `components.json`.
+
+These are installed in `src/components/ui/`. Import them as `@/components/ui/<file>`.
+
+| Component | File | Variants / options | Use for |
+|---|---|---|---|
+| Button | `button` | variant: `default`, `secondary`, `ghost`, `outline`, `destructive`, `link`; size: `default`, `sm`, `icon`, `icon-sm` | Every clickable action. Icon-only buttons need an `aria-label` and a Tooltip. |
+| ButtonGroup | `button-group` | orientation: `horizontal`, `vertical` | Joined sets of related buttons (toolbars). |
+| Toggle | `toggle` | variant: `default`, `outline`; size: `default`, `sm`, `lg` | A single on/off control. |
+| ToggleGroup | `toggle-group` | same as Toggle | Choosing one of several modes or views. |
+| Badge | `badge` | variant: `default`, `secondary`, `destructive`, `outline`, `ghost`, `link` | Small status or category labels. |
+| Input | `input` | | Single-line text and numbers. |
+| InputGroup | `input-group` | addon align: `inline-start`, `inline-end`, `block-start`, `block-end`; button size: `xs`, `sm`, `icon-xs`, `icon-sm` | Inputs with an icon, prefix or attached button (e.g. search). |
+| Textarea | `textarea` | | Multi-line text. |
+| Select | `select` | | Choosing from a fixed list. |
+| Checkbox | `checkbox` | | Independent yes/no options. |
+| RadioGroup | `radio-group` | | One choice from a short visible list. |
+| Label | `label` | | Labels for form controls. |
+| Field | `field` | Field, FieldLabel, FieldDescription, FieldError, FieldGroup, FieldSet ... | Laying out form fields with labels, help and errors. |
+| Dialog | `dialog` | | Modal tasks and forms. |
+| AlertDialog | `alert-dialog` | | Confirming destructive or irreversible actions. |
+| Popover | `popover` | | Small anchored panels (settings, pickers). |
+| HoverCard | `hover-card` | | Rich preview on hover; never the only way to see information. |
+| Tooltip | `tooltip` | | Short hints, and names for icon-only buttons. |
+| DropdownMenu | `dropdown-menu` | items, checkbox items, radio groups, submenus | Navbar menus (File, Results) and action menus. |
+| Command | `command` | | Searchable lists and command palettes. |
+| Collapsible | `collapsible` | | Show/hide sections (inspector groups). |
+| ScrollArea | `scroll-area` | | Internally scrolling panels. |
+| Separator | `separator` | | Thin dividers. |
+| MessageScroller | `message-scroller` | | Scrolling message lists (AI chat). |
+
+AI chat pieces (conversation, message, prompt input, reasoning, tool calls, model selector) live in `src/components/ai-elements/`, installed from the `@ai` registry (`https://registry.ai-sdk.dev`). Reuse them for any chat UI.
+
+**Not installed yet:** Sheet, Drawer, Tabs, Table, Card. The responsive rules below call for a Sheet or Drawer at narrow widths; when you need one, add it with `npx shadcn add sheet` (or `drawer`) rather than building it. Result tables stay semantic HTML `<table>` styled per "Tables and analytical result views".
+
 
 ## Visual Theme & Atmosphere
 
@@ -81,7 +155,7 @@ Avoid oversized marketing typography, decorative gradients outside the brand mar
 
 ### Brand and semantic signals
 
-- **Primary violet — `#8b5cf6`:** focus rings, brand identity, and selected accents.
+- **Brand violet — `#8b5cf6` (`--ring`):** focus rings, brand identity, and selected accents.
 - **Deep violet — `#7c3aed`:** light-theme violet and foreground-process emphasis.
 - **Indigo — `#6366f1`:** second stop of the compact PRISM brand-mark gradient.
 - **Graph edge blue — `#2563eb`:** graph connections and strong blue signals.
@@ -188,15 +262,3 @@ Design and verify every major workflow at **375 × 812**, **768 × 1024**, and *
 - **Phone / 375px:** use a compact header containing product identity or current file, the current section, and a menu trigger. Put destinations and utilities in a keyboard- and touch-accessible Sheet, Drawer, or menu. Constrain search, popovers, and settings to the viewport. Move narrow inspectors or dense settings into a contained overlay when that preserves the canvas better.
 
 At every width, all major views and actions remain reachable, the page has no horizontal overflow, graph and Sankey canvases retain useful working space, tables scroll within their own containers, and dialogs remain fully inside the viewport. Maintain keyboard focus order, visible focus treatment, and comfortable touch targets.
-
-## Design System Notes for Stitch Generation
-
-When generating PRISM screens in Stitch, describe the result as a **dark-first scientific graph-analysis workspace**, not a generic admin dashboard. Start with the compact full-width application navbar, near-black dotted graph canvas, contextual edge controls, and small semantic process nodes. Use thin graphite outlines, restrained 8–12px rounding, Inter typography, Lucide line icons, and dense but orderly control spacing.
-
-For a graph-editor screen, ask for an expansive XYFlow-style canvas with blue connections, violet foreground nodes, cyan background nodes, a compact search field at the upper left, edge-aligned contextual canvas controls, and a right-side inspector that slides over the canvas without permanently shrinking it. Keep File, Graph, Editor, Results, product selection, settings, and calculation status in the global navbar rather than in the graph controls.
-
-For analytical results, ask for a contained full-height results surface with compact controls, semantic HTML-style tables, sticky gray headers, hierarchical rows, tabular numeric columns, and internal scrolling. Preserve semantic colors for foreground processes, background processes, extractions, emissions, positive values, warnings, and calculation status.
-
-For responsive variants, explicitly generate the same workflow at 1440 × 900, 768 × 1024, and 375 × 812. On phone layouts, simplify brand chrome, enlarge icon touch targets, place global navigation in a viewport-contained menu or sheet, and convert dense inspectors to contained overlays while leaving useful graph canvas visible.
-
-Generate dark and light versions as matched themes. In light mode, replace the near-black workspace with cool gray `#eef1f5`, use white surfaces, navy `#172033` text, `#cbd1da` outlines, and stronger violet, blue, green, and red semantic colors. Do not change information architecture or semantic meaning between themes.
