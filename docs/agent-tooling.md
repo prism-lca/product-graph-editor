@@ -27,7 +27,6 @@ The repository currently provides:
 
 - `product-graph-editor-ui-development` — application-specific architecture and responsive QA
 - `shadcn` — official component-system guidance
-- `frontend-design` — visual design judgment
 - `vercel-react-best-practices` — React architecture and performance guidance
 - `web-design-guidelines` — accessibility and UX review
 

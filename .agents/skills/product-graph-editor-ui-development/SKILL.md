@@ -5,10 +5,12 @@ description: Develop, refactor, audit, and test the Product Graph Editor React U
 
 # Product Graph Editor UI Development
 
+Read `DESIGN.md` at the repository root first. It is the PRISM design system: theme tokens, typography, the components installed in `src/components/ui/` with their variants, and the layout rules. Follow it for every visual decision.
+
 ## Preserve the Architecture
 
 - Keep React, Vite, Tailwind CSS 4, shadcn/ui, Radix, and XYFlow.
-- Inspect `src/components/ui/` before adding a primitive.
+- Inspect `src/components/ui/` (listed in `DESIGN.md`) before adding a primitive. When you add one, add it to the Components table in `DESIGN.md`.
 - Use the shadcn CLI for deterministic component operations.
 - Use shadcn MCP only when available; fall back to `shadcn search`, `view`, and `docs`.
 - Preserve graph and LCA behavior, semantic data tables, theme variables, and existing desktop behavior.

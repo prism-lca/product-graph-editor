@@ -2,11 +2,6 @@
   "name": "Product Graph Editor",
   "image": "ghcr.io/calvinw/ai-course-devcontainer:latest",
   "postCreateCommand": "scripts/post-create.sh",
-  "secrets": {
-    "STITCH_API_KEY": {
-      "description": "Optional API key for the Stitch MCP server."
-    }
-  },
   "customizations": {
     "vscode": {
       "extensions": [
