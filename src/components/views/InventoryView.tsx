@@ -6,6 +6,9 @@ import { useDisplaySettings } from "@/lib/displaySettings"
 import type { LcaResult } from "@/lib/lcaApi"
 import { buildInventoryRequirements } from "@/lib/yamlGraph"
 import { inventoryFlowName, isInventoryInput, normalizedFlow } from "@/lib/resultFormatting"
+import { InventorySummary } from "@/components/views/InventorySummary"
+import { InventoryFilterBar } from "@/components/views/InventoryFilterBar"
+import { classificationOptions, EMPTY_FILTER, flowClassification, isFilterActive, matchesInventoryFilter, typeOptions } from "@/lib/inventoryFilters"
 
 export function InventoryView({ result, yaml, isCurrent, error }: {
   result: LcaResult | null
@@ -16,6 +19,7 @@ export function InventoryView({ result, yaml, isCurrent, error }: {
   const { formatNumber } = useDisplaySettings()
   const [expandedFlows, setExpandedFlows] = useState<Set<string>>(() => new Set())
   const [collapsedRequirements, setCollapsedRequirements] = useState<Set<string>>(() => new Set())
+  const [filter, setFilter] = useState(EMPTY_FILTER)
   const phone = usePhoneLayout()
   const desktopFlows = useState([360, 280, 140, 100])
   const desktopRequirements = useState([360, 280, 140, 100])
@@ -32,9 +36,15 @@ export function InventoryView({ result, yaml, isCurrent, error }: {
     </div>
   </div>
 
-  const flows = Object.entries(result.lci).map(([name, value]) => ({ name, ...value }))
+  const classificationSources = result.contribution_graphs.flatMap((graph) => graph.flows)
+  const flows = Object.entries(result.lci).map(([name, value]) => ({ name, ...value, classification: flowClassification(name, classificationSources) }))
   const inputs = flows.filter((flow) => isInventoryInput(flow.type))
   const outputs = flows.filter((flow) => !isInventoryInput(flow.type))
+  const filtering = isFilterActive(filter)
+  const visibleInputs = inputs.filter((flow) => matchesInventoryFilter(flow, filter))
+  const visibleOutputs = outputs.filter((flow) => matchesInventoryFilter(flow, filter))
+  const filteredEmpty = (empty: string) => filtering ? "No flows match the current filters." : empty
+  const countLabel = (shown: number, total: number) => filtering ? `${shown} / ${total}` : `${total}`
   const toggleFlow = (key: string) => setExpandedFlows((current) => {
     const next = new Set(current)
     if (next.has(key)) next.delete(key); else next.add(key)
@@ -57,14 +67,14 @@ export function InventoryView({ result, yaml, isCurrent, error }: {
     return candidates.sort((left, right) => right.length - left.length)[0] ?? []
   }
   const renderFlowTable = (rows: typeof flows, empty: string) => <div className="inventory-table-wrap"><table className="inventory-table" style={{ width: Math.max(phone ? 0 : 880, flowColumnWidths.reduce((sum, width) => sum + width, 0)) }}>
-    <ResizableTableHeader labels={["Name", "Category", "Amount", "Unit"]} widths={flowColumnWidths} onWidthsChange={setFlowColumnWidths} />
+    <ResizableTableHeader labels={["Name", "Type · Classification", "Amount", "Unit"]} widths={flowColumnWidths} onWidthsChange={setFlowColumnWidths} />
     <tbody>{rows.length ? rows.flatMap((flow) => {
       const key = `${flow.type}-${flow.name}`
       const children = flowChildren(flow.name)
       const open = expandedFlows.has(key)
       const parent = <tr className={children.length ? "inventory-tree-parent" : ""} key={key} onClick={children.length ? () => toggleFlow(key) : undefined}>
         <td>{children.length ? <button className={`tree-toggle ${open ? "is-expanded" : ""}`} aria-expanded={open} aria-label={`${open ? "Hide" : "Show"} processes for ${flow.name}`}><ChevronDown size={14} /></button> : <span className="tree-toggle-spacer" />}<span className={isInventoryInput(flow.type) ? "flow-dot input" : "flow-dot output"} />{inventoryFlowName(flow.name)}</td>
-        <td>{flow.type}</td><td className="number">{formatNumber(flow.amount)}</td><td>{flow.unit}</td>
+        <td><span className="inventory-flow-type">{flow.type}</span>{flow.classification !== "Unclassified" ? <span className="inventory-flow-class">{flow.classification}</span> : null}</td><td className="number">{formatNumber(flow.amount)}</td><td>{flow.unit}</td>
       </tr>
       const childRows = open ? children.map(({ flow: childFlow, process }) => <tr className="inventory-flow-child" key={`${key}:${childFlow.id}`}>
         <td><span className="inventory-tree-indent" /><span className="process-mark">⌘</span>{process.process_name}</td>
@@ -100,8 +110,10 @@ export function InventoryView({ result, yaml, isCurrent, error }: {
 
   return <div className="inventory-view">
     <div className="inventory-title"><div><strong>Inventory results</strong><span>{result.name} · {result.functional_unit}</span></div></div>
-    <details open><summary>Inputs <span>{inputs.length}</span></summary>{renderFlowTable(inputs, "No environmental input flows were returned.")}</details>
-    <details open><summary>Outputs <span>{outputs.length}</span></summary>{renderFlowTable(outputs, "No environmental output flows were returned.")}</details>
+    <InventorySummary inputs={inputs} outputs={outputs} />
+    <InventoryFilterBar filter={filter} onChange={setFilter} types={typeOptions(flows)} classifications={classificationOptions(flows.map((flow) => flow.classification))} shown={visibleInputs.length + visibleOutputs.length} total={flows.length} />
+    <details open><summary>Inputs <span>{countLabel(visibleInputs.length, inputs.length)}</span></summary>{renderFlowTable(visibleInputs, filteredEmpty("No environmental input flows were returned."))}</details>
+    <details open><summary>Outputs <span>{countLabel(visibleOutputs.length, outputs.length)}</span></summary>{renderFlowTable(visibleOutputs, filteredEmpty("No environmental output flows were returned."))}</details>
     <details open className="requirements"><summary>Total requirements <span>{requirementGraph?.nodes.filter((node) => node.kind === "process").length ?? fallbackRequirements.length}</span></summary>
       <div className="inventory-table-wrap"><table className="inventory-table" style={{ width: Math.max(phone ? 0 : 880, requirementColumnWidths.reduce((sum, width) => sum + width, 0)) }}><ResizableTableHeader labels={["Process", "Product", "Amount", "Unit"]} widths={requirementColumnWidths} onWidthsChange={setRequirementColumnWidths} /><tbody>
         {requirementRoot ? renderRequirementRows([requirementRoot.id], 0) : fallbackRequirements.map((row) => <tr key={row.process}><td><span className="process-mark">⌘</span>{row.process}</td><td><span className="product-mark">⚙</span>{row.product}</td><td className="number">{formatNumber(row.amount)}</td><td>{row.unit}</td></tr>)}
